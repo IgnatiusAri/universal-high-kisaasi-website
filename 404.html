@@ -2,6 +2,19 @@
 <html lang="en" class="no-js">
 <head>
     <meta charset="UTF-8">
+    <!-- A missing page can be requested at any depth (/a/b/c), where
+         relative links like css/style.css would break. This sets the
+         base to the site root before any file is requested: "/" on
+         Netlify, Cloudflare Pages and Vercel, "/<repository>/" on
+         GitHub Pages project sites. -->
+    <script>
+      (function () {
+        var base = document.createElement("base");
+        var first = location.pathname.split("/")[1];
+        base.href = /\.github\.io$/.test(location.hostname) && first ? "/" + first + "/" : "/";
+        document.head.appendChild(base);
+      })();
+    </script>
     <!-- GitHub Pages serves this file for ANY missing URL, including
          nested ones (/repo/a/b). <base> makes every relative path on
          this page resolve from the site root, so CSS, images and links
@@ -12,6 +25,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Page Not Found | Universal High School Kisaasi</title>
     <meta name="description" content="The page you were looking for could not be found. Go back to the Universal High School Kisaasi home page.">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#205B42">
     <link rel="icon" href="images/favicon.png" type="image/png">
     <!-- Google Fonts: Montserrat (headings), Open Sans (body).
          Weights requested must match the font-weight values used in
