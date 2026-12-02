@@ -11,6 +11,7 @@ Built by **Arinaitwe Ignatius** as a real-client capstone project (Custospark Co
 | This README | Setup, configuration, deployment, Google listing |
 | [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md) | The next developer: how everything works and how to change it |
 | [docs/STAFF_GUIDE.md](docs/STAFF_GUIDE.md) | School staff: how to add photos to the gallery |
+| [docs/UHSK-Website-Documentation.pdf](docs/UHSK-Website-Documentation.pdf) | All three in one printable PDF, plus the config file |
 
 ---
 
