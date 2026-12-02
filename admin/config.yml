@@ -24,8 +24,8 @@ local_backend: true
 media_folder: images/uploads
 public_folder: images/uploads
 
-site_url: https://REPLACE_WITH_LIVE_URL
-display_url: https://REPLACE_WITH_LIVE_URL
+site_url: https://ignatiusari.github.io/universal-high-kisaasi-website
+display_url: https://ignatiusari.github.io/universal-high-kisaasi-website
 logo_url: ../images/favicon.png
 
 collections:

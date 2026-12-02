@@ -26,13 +26,13 @@ const setting = (name) => {
 const siteUrl = setting("SITE_URL").replace(/\/+$/, "");
 const email = setting("SCHOOL_EMAIL");
 
-if (!/^https:\/\/[^/\s]+$/.test(siteUrl)) {
-  throw new Error(`SITE_URL must look like https://example.org (got "${siteUrl}")`);
+if (!/^https:\/\/[^\s"]+$/.test(siteUrl)) {
+  throw new Error(`SITE_URL must look like https://example.org or https://user.github.io/repo (got "${siteUrl}")`);
 }
 
 // Current values, read from the home page
 const index = read("index.html");
-const currentUrl = index.match(/<link rel="canonical" href="(https:\/\/[^/"]+)\/?"/)?.[1];
+const currentUrl = index.match(/<link rel="canonical" href="(https:\/\/[^"]+?)\/?"/)?.[1];
 const currentEmail = index.match(/"email": "([^"]+)"/)?.[1];
 if (!currentUrl || !currentEmail) throw new Error("Could not find the current URL or email in index.html");
 

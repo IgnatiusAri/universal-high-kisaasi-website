@@ -40,9 +40,10 @@ const FORMSUBMIT_ENDPOINT = "https://formsubmit.co/" + SCHOOL_EMAIL;
        Leave it empty ("") to keep using FormSubmit. */
 const WEB3FORMS_ACCESS_KEY = "";
 
-/* 5. Live address of the website, no slash at the end.
+/* 5. Live address of the website (GitHub Pages), no slash at the end.
+      If the site moves to its own domain or to Netlify, change it here.
       Example: "https://universalhighkisaasi.netlify.app" */
-const SITE_URL = "https://REPLACE_WITH_LIVE_URL";
+const SITE_URL = "https://ignatiusari.github.io/universal-high-kisaasi-website";
 
 /* Do not edit below this line: bundles the settings for js/main.js */
 window.UHSK_CONFIG = Object.freeze({
