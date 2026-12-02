@@ -1,0 +1,7 @@
+# Universal High School Kisaasi
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /404.html
+
+Sitemap: https://REPLACE_WITH_LIVE_URL/sitemap.xml
