@@ -8,7 +8,9 @@
    1. Contact links from js/config.js
    2. Mobile menu (disclosure button)
    3. Floating "Inquire / Apply" button
-   4. Inquiry forms: email (FormSubmit / Web3Forms) + WhatsApp
+   4. Inquiry forms: email (FormSubmit / Web3Forms), WhatsApp,
+      and instant WhatsApp alerts to the school (CallMeBot)
+   Also: anonymous visitor statistics (GoatCounter)
    5. Gallery: photos added by staff (data/gallery.json)
    6. Gallery lightbox
    Author: Arinaitwe Ignatius */

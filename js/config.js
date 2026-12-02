@@ -45,6 +45,26 @@ const WEB3FORMS_ACCESS_KEY = "";
       Example: "https://universalhighkisaasi.netlify.app" */
 const SITE_URL = "https://ignatiusari.github.io/universal-high-kisaasi-website";
 
+/* 6. Instant WhatsApp alerts (free, via CallMeBot). Every inquiry sent
+      from the website form is also delivered as a WhatsApp message to
+      these phones. Each phone gets its own free key, once:
+        1. Open https://www.callmebot.com/blog/free-api-whatsapp-messages/
+           and save the CallMeBot number shown there in the phone's contacts
+        2. From that phone, send it on WhatsApp:
+           I allow callmebot to send me messages
+        3. Paste the API key it replies with between the quotes below.
+      A phone with an empty key ("") is skipped. */
+const WHATSAPP_ALERTS = [
+  { phone: "256779638544", apikey: "" },   // main office 0779 638 544
+  { phone: "256706136528", apikey: "" }    // admin 0706 136 528
+];
+
+/* 7. Visitor statistics (free, via GoatCounter): anonymous counts of
+      visits, pages, sources and button taps; no cookies, no personal
+      data. Sign up at https://www.goatcounter.com and paste the code
+      you chose (the "xxx" in xxx.goatcounter.com). Leave "" to turn off. */
+const GOATCOUNTER_CODE = "";
+
 /* Do not edit below this line: bundles the settings for js/main.js */
 window.UHSK_CONFIG = Object.freeze({
   SCHOOL_EMAIL,
@@ -53,5 +73,7 @@ window.UHSK_CONFIG = Object.freeze({
   SCHOOL_ADMIN_NUMBER,
   FORMSUBMIT_ENDPOINT,
   WEB3FORMS_ACCESS_KEY,
-  SITE_URL
+  SITE_URL,
+  WHATSAPP_ALERTS,
+  GOATCOUNTER_CODE
 });
