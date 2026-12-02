@@ -86,6 +86,18 @@
        All photos supplied by the school (see README credits).
        Unused school photos: students.jpeg, admin-block.jpeg. -->
 
+  <!-- 0. Latest photos: filled by js/main.js from data/gallery.json,
+       which school staff update through the /admin page (see
+       docs/STAFF_GUIDE.md). Stays hidden while there are none.
+       Staff can also send a photo to one of the sections below by
+       choosing that section in /admin. -->
+  <section class="section" id="latest" hidden>
+    <div class="container">
+      <h2 class="section-title">Latest photos</h2>
+      <div class="gallery clearfix"></div>
+    </div>
+  </section>
+
   <!-- 1. Campus ambiance -->
   <section class="section" id="campus">
     <div class="container">
