@@ -29,7 +29,7 @@
       (text ? "?text=" + encodeURIComponent(text) : "");
   }
 
-  /* "256701835624" -> "0701 835 624"; other countries -> "+<digits>" */
+  /* "256779638544" -> "0779 638 544"; other countries -> "+<digits>" */
   function localNumber(value) {
     var digits = String(value || "").replace(/\D/g, "");
     if (/^256\d{9}$/.test(digits)) {
@@ -46,23 +46,39 @@
      source of truth.
      ========================================================== */
   function applyContactConfig() {
-    if (cfg.SCHOOL_WHATSAPP) {
-      document.querySelectorAll('a[href^="https://wa.me/"]').forEach(function (link) {
-        link.href = link.href.replace(/wa\.me\/\d*/, "wa.me/" + cfg.SCHOOL_WHATSAPP);
-      });
-      document.querySelectorAll('[data-config="whatsapp-number"]').forEach(function (el) {
-        el.textContent = localNumber(cfg.SCHOOL_WHATSAPP);
-      });
-    }
+    /* Main number: WhatsApp links, and tel: links marked
+       data-config="phone". Admin number: links marked
+       data-number="admin" (WhatsApp) or data-config="admin-phone". */
+    var admin = cfg.SCHOOL_ADMIN_NUMBER;
+    document.querySelectorAll('a[href^="https://wa.me/"]').forEach(function (link) {
+      var number = link.dataset.number === "admin" ? admin : cfg.SCHOOL_WHATSAPP;
+      if (number) link.href = link.href.replace(/wa.me/d*/, "wa.me/" + number);
+    });
 
     if (cfg.SCHOOL_PHONE) {
       document.querySelectorAll('a[data-config="phone"]').forEach(function (link) {
-        link.href = "tel:" + cfg.SCHOOL_PHONE.replace(/[^\d+]/g, "");
-        if (link.hasAttribute("data-config-text")) {
-          link.textContent = localNumber(cfg.SCHOOL_PHONE);
-        }
+        link.href = "tel:" + cfg.SCHOOL_PHONE.replace(/[^d+]/g, "");
       });
     }
+
+    if (admin) {
+      document.querySelectorAll('a[data-config="admin-phone"]').forEach(function (link) {
+        link.href = "tel:+" + admin;
+      });
+    }
+
+    /* Visible numbers, shown in local format (0779 638 544) */
+    var text = {
+      "whatsapp-number": cfg.SCHOOL_WHATSAPP,
+      "phone-number": cfg.SCHOOL_PHONE,
+      "admin-number": admin
+    };
+    Object.keys(text).forEach(function (key) {
+      if (!text[key]) return;
+      document.querySelectorAll('[data-config="' + key + '"]').forEach(function (el) {
+        el.textContent = localNumber(text[key]);
+      });
+    });
 
     /* Email links stay as "coming soon" text until a real address is set */
     if (emailReady) {
@@ -171,7 +187,7 @@
     var digits = input.value.replace(/\D/g, "");
     input.setCustomValidity(
       input.value && (digits.length < 9 || digits.length > 15)
-        ? "Enter a phone number with 9 to 15 digits, for example 0701 234 567."
+        ? "Enter a phone number with 9 to 15 digits, for example 07XX XXX XXX."
         : ""
     );
   }

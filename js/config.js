@@ -17,12 +17,15 @@
       Use a real inbox the office checks every day. */
 const SCHOOL_EMAIL = "REPLACE_WITH_SCHOOL_EMAIL@gmail.com";
 
-/* 2. WhatsApp number in international format, digits only:
-      no +, no spaces, no leading 0 (0701 835 624 -> 256701835624). */
-const SCHOOL_WHATSAPP = "256701835624";
+/* 2. Main school number on WhatsApp, international format, digits
+      only: no +, no spaces, no leading 0 (0779 638 544 -> 256779638544). */
+const SCHOOL_WHATSAPP = "256779638544";
 
-/* 3. Main phone number for the "Call" buttons, with + and country code. */
-const SCHOOL_PHONE = "+256701835624";
+/* 3. Main school number for the "Call" buttons, with + and country code. */
+const SCHOOL_PHONE = "+256779638544";
+
+/* 3b. Admin number (calls and WhatsApp), digits only like line 2. */
+const SCHOOL_ADMIN_NUMBER = "256706136528";
 
 /* 4. Email form handler (free). FormSubmit.co sends every form
       submission to SCHOOL_EMAIL. The first submission triggers an
@@ -46,6 +49,7 @@ window.UHSK_CONFIG = Object.freeze({
   SCHOOL_EMAIL,
   SCHOOL_WHATSAPP,
   SCHOOL_PHONE,
+  SCHOOL_ADMIN_NUMBER,
   FORMSUBMIT_ENDPOINT,
   WEB3FORMS_ACCESS_KEY,
   SITE_URL
