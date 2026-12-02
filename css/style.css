@@ -2162,6 +2162,321 @@ main {
 
 
 /* ==========================================================
+   INQUIRY FORM AND FLOATING CALL TO ACTION
+   Used on index, services and contact (form) and every page
+   (floating button, added by js/main.js).
+   ========================================================== */
+
+/* Smooth in-page scrolling (Apply now -> #inquiry), unless the
+   visitor has asked their device for less motion */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* WhatsApp-green button; darker than #25D366 so white text passes
+   contrast */
+.btn-whatsapp {
+  color: #FFFFFF;
+  background: #128C7E;
+  border: 0;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.btn-whatsapp:hover,
+.btn-whatsapp:focus {
+  background: #0E7065;
+}
+
+/* <button class="btn">: browsers give buttons their own font and border */
+button.btn {
+  font-size: 1rem;
+  border: 0;
+  cursor: pointer;
+}
+
+button.btn:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+/* Intro text above the form on phones, beside it from 64em */
+.inquiry-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.inquiry-intro p {
+  max-width: 45ch;
+  margin: 0 0 1rem;
+}
+
+.inquiry-points {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inquiry-points i {
+  width: 1.5rem;
+  color: #DA3C2F;
+}
+
+.inquiry-points a {
+  font-weight: 700;
+  color: #205B42;
+}
+
+/* The form card. Grid: one column on phones, two from 48em; fields
+   marked .form-field-full always span both. */
+.inquiry-form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  padding: 1.5rem 1.25rem;
+  background: #FFFFFF;
+  border-top: 0.25rem solid #DA3C2F;
+  border-radius: 0.5rem;
+  box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.12);
+}
+
+/* min-width: 0 lets grid items shrink below their content width, so
+   long select options cannot widen the page at 360 px */
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.form-field label {
+  font-weight: 600;
+  color: #17432F;
+}
+
+.required {
+  color: #DA3C2F;
+}
+
+.optional {
+  font-weight: 400;
+  color: #5F6F66;
+}
+
+/* 16 px text stops iPhones zooming into the field on focus */
+.inquiry-form input,
+.inquiry-form select,
+.inquiry-form textarea {
+  width: 100%;
+  padding: 0.75rem;
+  font: inherit;
+  font-size: 1rem;
+  color: #1F2A24;
+  background: #F7F8F5;
+  border: 0.125rem solid #C5D0C8;
+  border-radius: 0.375rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.inquiry-form textarea {
+  resize: vertical;
+  min-height: 6rem;
+}
+
+.inquiry-form input:focus,
+.inquiry-form select:focus,
+.inquiry-form textarea:focus {
+  outline: none;
+  background: #FFFFFF;
+  border-color: #205B42;
+  box-shadow: 0 0 0 0.1875rem rgba(32, 91, 66, 0.25);
+}
+
+/* Errors: main.js sets aria-invalid="true" only after the visitor
+   has left the field or tried to submit, so nothing turns red on
+   page load. One attribute drives the colour and the message. */
+.inquiry-form [aria-invalid="true"] {
+  background: #FDEDEC;
+  border-color: #DA3C2F;
+}
+
+.field-error {
+  display: none;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #B92E23;
+}
+
+.field-error::before {
+  content: "\26A0  ";
+}
+
+[aria-invalid="true"] ~ .field-error {
+  display: block;
+}
+
+/* Spam trap: off screen for people, still in the form for bots */
+.form-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* Full-width buttons on phones: bigger thumb targets */
+.form-actions .btn {
+  flex: 1 1 12rem;
+  text-align: center;
+}
+
+.form-note {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: #5F6F66;
+}
+
+/* Result message after sending; empty until then */
+.form-status:empty {
+  display: none;
+}
+
+.form-status {
+  padding: 1rem;
+  border-radius: 0.375rem;
+  border-left: 0.3125rem solid #205B42;
+  background: #EAF1EC;
+}
+
+.form-status .btn {
+  margin-top: 0.75rem;
+}
+
+.form-status-success {
+  border-left-color: #205B42;
+  background: #EAF1EC;
+}
+
+.form-status-error {
+  border-left-color: #DA3C2F;
+  background: #FDEDEC;
+}
+
+/* ----- Floating "Inquire / Apply now" (every page) ----- */
+.floating-cta {
+  position: fixed;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 90;                    /* below the sticky header (100) */
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
+}
+
+/* Hidden while the form itself is on screen */
+.floating-cta.is-hidden {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(1rem);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+}
+
+.floating-cta a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  text-decoration: none;
+  border-radius: 2rem;
+  box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s ease;
+}
+
+.floating-cta a:hover,
+.floating-cta a:focus {
+  transform: translateY(-0.125rem);
+}
+
+.floating-cta a:focus-visible {
+  outline: 0.1875rem solid #ECE42C;
+  outline-offset: 0.125rem;
+}
+
+.floating-cta-apply {
+  padding: 0 1.125rem;
+  font-family: "Montserrat", Arial, Helvetica, sans-serif;
+  background: #DA3C2F;
+}
+
+.floating-cta-whatsapp {
+  width: 3rem;
+  font-size: 1.5rem;
+  background: #128C7E;
+}
+
+/* Room under the footer so the button never hides the last line */
+.has-floating-cta .copyright {
+  padding-bottom: 4.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-cta,
+  .floating-cta.is-hidden,
+  .floating-cta a {
+    transition: none;
+  }
+}
+
+@media (min-width: 48em) {
+  .inquiry-form {
+    grid-template-columns: 1fr 1fr;
+    padding: 2rem;
+  }
+
+  .form-field-full {
+    grid-column: 1 / -1;
+  }
+
+  .floating-cta {
+    right: 1.25rem;
+    bottom: 1.25rem;
+  }
+}
+
+@media (min-width: 64em) {
+  .inquiry-layout {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 3rem;
+  }
+
+  .inquiry-intro {
+    flex: 0 0 20rem;
+  }
+
+  .inquiry-form {
+    flex: 1;
+  }
+}
+
+/* ==========================================================
    RESPONSIVE: tablet and desktop (min-width: 768px)
    Base styles above target a 360 px phone. Rules here override
    them on wider screens, so keep this block last in the file.
