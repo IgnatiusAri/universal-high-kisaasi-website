@@ -1,0 +1,70 @@
+# Decap CMS settings for the staff photo uploader at /admin.
+# Full guide for developers: docs/DEVELOPER_GUIDE.md ("Photo uploads").
+
+# Staff log in with a GitHub account that has write access to this
+# repository. On Netlify, login goes through Netlify's free GitHub
+# OAuth provider (see the guide for the one-time setup).
+backend:
+  name: github
+  repo: IgnatiusAri/universal-high-kisaasi-website   # owner/repository
+  branch: main
+  commit_messages:
+    create: "Gallery: add {{slug}}"
+    update: "Gallery: update photos"
+    delete: "Gallery: remove {{slug}}"
+    uploadMedia: "Gallery: upload {{path}}"
+    deleteMedia: "Gallery: delete {{path}}"
+
+# For local testing only: run "npx decap-server" in the project
+# folder, then open http://localhost:8080/admin/ (no login needed).
+local_backend: true
+
+# Uploaded photos are stored here and written into gallery.json
+# with this prefix (relative, so it works on any host).
+media_folder: images/uploads
+public_folder: images/uploads
+
+site_url: https://REPLACE_WITH_LIVE_URL
+display_url: https://REPLACE_WITH_LIVE_URL
+logo_url: ../images/favicon.png
+
+collections:
+  - name: gallery
+    label: Gallery
+    editor:
+      preview: false
+    files:
+      - name: photos
+        label: Gallery photos
+        file: data/gallery.json
+        format: json
+        fields:
+          - label: Photos
+            name: photos
+            widget: list
+            add_to_top: true
+            label_singular: photo
+            summary: "{{fields.caption}} ({{fields.section}})"
+            hint: "Newest first. Click 'Add photo', fill in the fields, then click 'Publish' at the top."
+            fields:
+              - label: Photo
+                name: image
+                widget: image
+                hint: "JPG or PNG, under 500 KB if possible (see the staff guide for how to make a photo smaller)."
+              - label: Caption
+                name: caption
+                widget: string
+                hint: "A short title shown on the photo, for example: Sports day 2026"
+              - label: Description
+                name: alt
+                widget: string
+                hint: "Describe what is in the photo in one sentence, for blind visitors and Google. Example: Students running a relay race on the school field"
+              - label: Show in section
+                name: section
+                widget: select
+                default: latest
+                options:
+                  - { label: "Latest photos (top of the gallery)", value: latest }
+                  - { label: "Campus ambiance", value: campus }
+                  - { label: "Classrooms", value: classrooms }
+                  - { label: "School activities", value: activities }
