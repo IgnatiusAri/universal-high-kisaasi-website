@@ -1,0 +1,52 @@
+/* ============================================================
+   SITE SETTINGS: Universal High School Kisaasi
+   ------------------------------------------------------------
+   This is the ONE file to edit when the school's contact details
+   change. Every page loads it, and js/main.js uses these values
+   for the inquiry forms, the WhatsApp / call / email links and
+   the floating "Inquire / Apply" button.
+
+   After changing SITE_URL or SCHOOL_EMAIL, also run
+       node scripts/apply-config.mjs
+   to copy them into the HTML <head> tags, sitemap.xml and
+   robots.txt (search engines and WhatsApp previews read those
+   files directly and do not run JavaScript). See README.md.
+   ============================================================ */
+
+/* 1. School email: inquiries from the website forms are sent here.
+      Use a real inbox the office checks every day. */
+const SCHOOL_EMAIL = "REPLACE_WITH_SCHOOL_EMAIL@gmail.com";
+
+/* 2. WhatsApp number in international format, digits only:
+      no +, no spaces, no leading 0 (0701 835 624 -> 256701835624). */
+const SCHOOL_WHATSAPP = "256701835624";
+
+/* 3. Main phone number for the "Call" buttons, with + and country code. */
+const SCHOOL_PHONE = "+256701835624";
+
+/* 4. Email form handler (free). FormSubmit.co sends every form
+      submission to SCHOOL_EMAIL. The first submission triggers an
+      activation email: open it and click "Activate Form" once.
+      After activation, FormSubmit gives you a random string; you may
+      paste "https://formsubmit.co/THAT_STRING" here instead so the
+      email address is not visible in the page source. */
+const FORMSUBMIT_ENDPOINT = "https://formsubmit.co/" + SCHOOL_EMAIL;
+
+/* 4b. Optional alternative: Web3Forms (https://web3forms.com).
+       Paste an access key here to use Web3Forms instead of FormSubmit.
+       Leave it empty ("") to keep using FormSubmit. */
+const WEB3FORMS_ACCESS_KEY = "";
+
+/* 5. Live address of the website, no slash at the end.
+      Example: "https://universalhighkisaasi.netlify.app" */
+const SITE_URL = "https://REPLACE_WITH_LIVE_URL";
+
+/* Do not edit below this line: bundles the settings for js/main.js */
+window.UHSK_CONFIG = Object.freeze({
+  SCHOOL_EMAIL,
+  SCHOOL_WHATSAPP,
+  SCHOOL_PHONE,
+  FORMSUBMIT_ENDPOINT,
+  WEB3FORMS_ACCESS_KEY,
+  SITE_URL
+});
