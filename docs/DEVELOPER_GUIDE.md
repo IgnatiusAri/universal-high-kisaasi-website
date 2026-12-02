@@ -12,7 +12,8 @@ Original developer: Arinaitwe Ignatius.
 | --- | --- |
 | Type | Static website: HTML, CSS and plain JavaScript. No framework, no build step, no package.json |
 | Pages | `index`, `about`, `services` (Programmes and Admissions), `gallery`, `contact`, `404` |
-| Hosting | Any static host. Netlify is recommended (needed for the photo uploader login) |
+| Hosting | **GitHub Pages** (live: https://ignatiusari.github.io/universal-high-kisaasi-website/). Config for Netlify, Cloudflare Pages and Vercel is included for a later move |
+| School numbers | 0779 638 544 main office (calls + WhatsApp), 0706 136 528 admin (calls + WhatsApp), set in `js/config.js` |
 | Email | FormSubmit.co (free) or Web3Forms, called from the browser |
 | Photo uploads | Decap CMS at `/admin`, saving to the GitHub repo |
 | Repo | `github.com/IgnatiusAri/universal-high-kisaasi-website`, branch `main` |
@@ -55,7 +56,7 @@ One IIFE, loaded with `defer` after `config.js` on every page. Each feature chec
 
 | Feature | Markup it looks for | Notes |
 | --- | --- | --- |
-| Contact links | `a[href^="https://wa.me/"]`, `a[data-config="phone"]` (+ `data-config-text` to also replace the text), `[data-config="whatsapp-number"]`, `a[data-config="email"]`, `[data-config="email-item"]` | HTML keeps real values as a fallback; JS overwrites them from config. Email items stay hidden until `SCHOOL_EMAIL` is no longer a placeholder |
+| Contact links | `a[href^="https://wa.me/"]` (main number, or admin when `data-number="admin"`), `a[data-config="phone"]` / `a[data-config="admin-phone"]` (tel: links), text spans `[data-config="phone-number"]`, `[data-config="whatsapp-number"]`, `[data-config="admin-number"]`, `a[data-config="email"]`, `[data-config="email-item"]` | HTML keeps real values as a fallback; JS overwrites them from config. Email items stay hidden until `SCHOOL_EMAIL` is no longer a placeholder |
 | Mobile menu | `.menu-button[aria-controls="main-nav"]`, `#main-nav` | Toggles `aria-expanded` and `.site-header.nav-open`. Closes on Escape (focus back to button), outside click, link click, resize to desktop |
 | Floating CTA | creates `.floating-cta` | Links to `#inquiry` on pages with the form, else `contact.html#inquiry`. Hidden while the form is on screen (IntersectionObserver) |
 | Inquiry form | `form[data-inquiry-form]` | See section 5 |
@@ -85,15 +86,17 @@ Same markup in `index.html`, `services.html` and `contact.html`, inside `<sectio
 
 **How it works:** `/admin` loads Decap CMS. Staff log in with GitHub; Decap commits uploaded images to `images/uploads/` and the list to `data/gallery.json` directly on `main`. The host redeploys and `main.js` renders the photos.
 
-**One-time setup on Netlify:**
+**Works today, with no setup:** staff upload through github.com (the "without /admin" method in docs/STAFF_GUIDE.md): add the image to `images/uploads/` and a line to `data/gallery.json`.
+
+**Turning on `/admin` while the site stays on GitHub Pages (one time, free):** Decap's GitHub login needs an OAuth helper. Netlify provides one even for sites hosted elsewhere:
 
 1. Create a GitHub account for the school and add it as a collaborator (Write) on the repo.
 2. GitHub → Settings → Developer settings → **OAuth Apps → New OAuth App**. Homepage URL: the site URL. Callback URL: `https://api.netlify.com/auth/done`. Copy the Client ID and generate a Client secret.
-3. Netlify → the site → **Site configuration → Access & security → OAuth → Install provider → GitHub**; paste the ID and secret.
-4. Check `backend.repo` in `admin/config.yml` matches the repository (`owner/name`).
-5. Open `https://<site>/admin`, log in, add a test photo.
+3. Create a free Netlify site from this repo (it is only used for login; README step 3b). Netlify → that site → **Site configuration → Access & security → OAuth → Install provider → GitHub**; paste the ID and secret.
+4. In `admin/config.yml`, under `backend:`, add `site_domain: <that-site>.netlify.app`. Check `backend.repo` matches the repository (`owner/name`).
+5. Push, open `https://ignatiusari.github.io/universal-high-kisaasi-website/admin/`, log in with GitHub, add a test photo.
 
-**Other hosts:** Decap's GitHub login needs an OAuth endpoint. On Cloudflare Pages or Vercel, deploy a small Decap OAuth proxy (search "decap cms github oauth cloudflare worker") and set `backend.base_url` to it. Without it, staff can still upload through github.com: upload the image to `images/uploads/`, then edit `data/gallery.json`.
+If the site itself moves to Netlify, skip `site_domain`. On Cloudflare Pages or Vercel, use a Decap OAuth proxy (search "decap cms github oauth cloudflare worker") and set `backend.base_url` to it.
 
 **Local testing:** run `npx decap-server` in the project folder and a local web server, open `http://localhost:<port>/admin/` (uses `local_backend: true`, no login, writes to your local files).
 
@@ -118,6 +121,8 @@ Images are not resized automatically; the staff guide asks for photos under 500 
 
 ## 8. Hosting
 
+- **Live on GitHub Pages**: repository → Settings → Pages → deploy from branch `main`, folder `/ (root)`. Each push to `main` publishes in 1 to 2 minutes. `_redirects`, `_headers`, `netlify.toml` and `vercel.json` are ignored there, and `robots.txt` is ignored by Google until the site has its own domain (submit the sitemap in Search Console instead).
+- The Netlify CLI is cached on the original developer's machine (`npx netlify-cli`) for a future move: `npx netlify-cli login`, then `npx netlify-cli deploy --prod --dir .`. After any move, update `SITE_URL` and run `node scripts/apply-config.mjs`.
 - `netlify.toml`: publish `.`, no build, explicit 404 rule.
 - `_redirects` (Netlify + Cloudflare): short links `/apply`, `/admissions`, `/fees`, `/photos`, `/contact-us`. `vercel.json` repeats them.
 - `_headers`: `nosniff`, referrer policy, `X-Frame-Options`, 30-day cache on `/images/*`, `noindex` on `/admin/*`. No Content-Security-Policy yet: adding one must allow the inline `no-js` script, Google Fonts, cdnjs (Font Awesome), unpkg (Decap), formsubmit.co and api.web3forms.com.
@@ -138,7 +143,7 @@ Images are not resized automatically; the staff guide asks for photos under 500 
 
 ## 10. Known follow-ups
 
-- Office email: not supplied yet. The address on the old contact page was not a valid format.
+- Office email: not supplied yet (`SCHOOL_EMAIL` is a placeholder; the form offers WhatsApp until it is set). The address on the old contact page was not a valid format.
 - Directions text on `contact.html` is a placeholder; Google Maps link should become the Business Profile share link.
 - S4 fees: confirm with the school (S4 is shown with upper secondary fees).
 - Facebook and TikTok links are "coming soon" placeholders (footer and contact page).
