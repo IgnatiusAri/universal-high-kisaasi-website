@@ -1541,6 +1541,101 @@ main {
   padding: 0.25rem 1rem 0.5rem;
 }
 
+/* ----- Programmes: FAQ accordion -----
+   Native <details>, several can be open at once (easier to compare
+   answers). The answer sits in ::details-content, which slides open
+   where the browser supports animating to auto height; elsewhere it
+   opens instantly. */
+.faq-item {
+  margin-bottom: 0.75rem;
+  background: #F7F8F5;
+  border: 0.0625rem solid #D5DDD7;
+  border-left: 0.25rem solid #205B42;
+  border-radius: 0.5rem;
+}
+
+.faq-item[open] {
+  border-left-color: #DA3C2F;
+}
+
+/* Arrow sits right before the question, rotated when open */
+.faq-item summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  font-family: "Montserrat", Arial, Helvetica, sans-serif;
+  font-weight: 700;
+  color: #205B42;
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary::before {
+  content: "\25B8";
+  flex-shrink: 0;
+  color: #DA3C2F;
+  transition: rotate 0.2s ease;
+}
+
+.faq-item[open] summary::before {
+  rotate: 90deg;
+}
+
+.faq-item summary:hover {
+  color: #DA3C2F;
+}
+
+.faq-item summary:focus-visible {
+  outline: 0.1875rem solid #ECE42C;
+  outline-offset: 0.125rem;
+}
+
+.faq-answer {
+  padding: 0 1rem 1rem 2.25rem;
+}
+
+.faq-answer p,
+.faq-answer ol {
+  max-width: 65ch;
+  margin: 0 0 0.75rem;
+}
+
+.faq-answer > :last-child {
+  margin-bottom: 0;
+}
+
+.faq-answer a {
+  font-weight: 600;
+  color: #205B42;
+}
+
+.faq-item::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.faq-item:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .faq-item::details-content {
+    transition: block-size 0.3s ease-in-out, content-visibility 0.3s allow-discrete;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-item summary::before {
+    transition: none;
+  }
+}
+
 /* ----- Gallery: float grid -----
    Float-based by design (capstone brief), not flex/grid.
    Each .gallery needs .clearfix in the HTML, or it collapses to
