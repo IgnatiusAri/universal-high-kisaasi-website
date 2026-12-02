@@ -1,0 +1,13 @@
+# Redirects for Netlify and Cloudflare Pages (both read this file).
+# Format: from  to  status
+#
+# Missing pages: both hosts serve the root 404.html automatically
+# with a 404 status, so no rule is needed for that (Netlify's is also
+# set explicitly in netlify.toml).
+#
+# Short, easy-to-say links for posters, radio and WhatsApp:
+/apply        /services.html#inquiry   301
+/admissions   /services.html           301
+/fees         /services.html#fees      301
+/photos       /gallery.html            301
+/contact-us   /contact.html            301
