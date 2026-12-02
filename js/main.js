@@ -29,6 +29,35 @@
       (text ? "?text=" + encodeURIComponent(text) : "");
   }
 
+  /* ==========================================================
+     Visitor statistics (GoatCounter, GOATCOUNTER_CODE in config.js)
+     Anonymous page views plus "events" for the taps that matter:
+     inquiries, WhatsApp, calls. No cookies, no personal data.
+     ========================================================== */
+  function initStats() {
+    if (!cfg.GOATCOUNTER_CODE) return;
+    var script = document.createElement("script");
+    script.async = true;
+    script.src = "https://gc.zgo.at/count.js";
+    script.setAttribute("data-goatcounter",
+      "https://" + encodeURIComponent(cfg.GOATCOUNTER_CODE) + ".goatcounter.com/count");
+    document.head.append(script);
+
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest("a[href]");
+      if (!link) return;
+      if (link.href.indexOf("https://wa.me/") === 0) track("tap-whatsapp");
+      else if (link.href.indexOf("tel:") === 0) track("tap-call");
+      else if (link.href.indexOf("mailto:") === 0) track("tap-email");
+    });
+  }
+
+  function track(name) {
+    if (window.goatcounter && window.goatcounter.count) {
+      window.goatcounter.count({ path: name, title: name, event: true });
+    }
+  }
+
   /* "256779638544" -> "0779 638 544"; other countries -> "+<digits>" */
   function localNumber(value) {
     var digits = String(value || "").replace(/\D/g, "");
@@ -52,12 +81,12 @@
     var admin = cfg.SCHOOL_ADMIN_NUMBER;
     document.querySelectorAll('a[href^="https://wa.me/"]').forEach(function (link) {
       var number = link.dataset.number === "admin" ? admin : cfg.SCHOOL_WHATSAPP;
-      if (number) link.href = link.href.replace(/wa.me/d*/, "wa.me/" + number);
+      if (number) link.href = link.href.replace(/wa\.me\/\d*/, "wa.me/" + number);
     });
 
     if (cfg.SCHOOL_PHONE) {
       document.querySelectorAll('a[data-config="phone"]').forEach(function (link) {
-        link.href = "tel:" + cfg.SCHOOL_PHONE.replace(/[^d+]/g, "");
+        link.href = "tel:" + cfg.SCHOOL_PHONE.replace(/[^\d+]/g, "");
       });
     }
 
@@ -240,6 +269,43 @@
     status.innerHTML = html;
   }
 
+  /* Instant WhatsApp alert to each school phone with a CallMeBot key
+     (WHATSAPP_ALERTS in config.js). CallMeBot sends no CORS headers,
+     so the request goes out in "no-cors" mode: it is delivered, but
+     the page cannot read the answer. Returns true if any was sent. */
+  var alerts = (cfg.WHATSAPP_ALERTS || []).filter(function (a) {
+    return a && a.phone && a.apikey;
+  });
+
+  /* "0772 123 456" -> "256772123456", for a tap-to-reply wa.me link */
+  function internationalDigits(phone) {
+    var digits = String(phone).replace(/\D/g, "");
+    return /^0\d{9}$/.test(digits) ? "256" + digits.slice(1) : digits;
+  }
+
+  function sendAlerts(data) {
+    if (!alerts.length) return false;
+    var text = [
+      "New website inquiry",
+      "Parent/Guardian: " + data.parent,
+      "Student: " + data.student,
+      "Class: " + data.klass,
+      "Phone: " + data.phone,
+      "Message: " + (data.message || "(none)"),
+      "Page: " + document.title,
+      "Reply on WhatsApp: https://wa.me/" + internationalDigits(data.phone)
+    ].join("\n");
+
+    alerts.forEach(function (alert) {
+      var url = "https://api.callmebot.com/whatsapp.php?phone=%2B" +
+        encodeURIComponent(String(alert.phone).replace(/\D/g, "")) +
+        "&text=" + encodeURIComponent(text) +
+        "&apikey=" + encodeURIComponent(alert.apikey);
+      fetch(url, { mode: "no-cors", keepalive: true }).catch(function () {});
+    });
+    return true;
+  }
+
   function sendEmail(form, data) {
     var payload = {};
     payload[FIELD.parent] = data.parent;
@@ -319,6 +385,7 @@
       waButton.addEventListener("click", function () {
         if (phone) validatePhone(phone);
         if (!form.reportValidity()) return;
+        track("inquiry-whatsapp");
         window.open(whatsappUrl(whatsappMessage(readForm(form))), "_blank", "noopener");
       });
     }
@@ -340,9 +407,9 @@
         return;
       }
 
-      if (!formReady) {
+      if (!formReady && !alerts.length) {
         setStatus(form, "error",
-          "Email sending is not set up yet. Please send your details on WhatsApp instead. " + waLink);
+          "Online sending is not set up yet. Please send your details on WhatsApp instead. " + waLink);
         return;
       }
 
@@ -351,8 +418,18 @@
       submitButton.textContent = "Sending...";
       setStatus(form, "info", "Sending your inquiry...");
 
-      sendEmail(form, data)
+      /* WhatsApp alerts go out at once; email is the confirmed channel.
+         If only alerts are set up, or email fails after alerts went out,
+         the school still has the inquiry, so it counts as sent. */
+      var alerted = sendAlerts(data);
+      var email = formReady ? sendEmail(form, data) : Promise.resolve();
+
+      email
+        .catch(function (error) {
+          if (!alerted) throw error;
+        })
         .then(function () {
+          track("inquiry-sent");
           form.reset();
           fields.forEach(function (field) {
             delete field.dataset.touched;
@@ -365,7 +442,7 @@
         })
         .catch(function () {
           setStatus(form, "error",
-            "Sorry, your inquiry could not be sent by email. Please check your internet " +
+            "Sorry, your inquiry could not be sent. Please check your internet " +
             "connection and try again, or send it on WhatsApp. " + waLink);
         })
         .finally(function () {
@@ -527,6 +604,7 @@
 
   /* ---------- Start ---------- */
   applyContactConfig();
+  initStats();
   initMenu();
   initFloatingCta();
   document.querySelectorAll("form[data-inquiry-form]").forEach(initForm);
